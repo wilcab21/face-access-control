@@ -1,4 +1,4 @@
-const API_URL = 'https://xyz2.ngrok-free.dev/api';  // La URL de la terminal B
+const API_URL = 'http://192.168.1.50:5000/api';  // La URL de la terminal B
 
 // Elementos DOM - Verificar
 const video = document.getElementById('video');
