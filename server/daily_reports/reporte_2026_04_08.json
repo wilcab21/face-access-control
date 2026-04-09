@@ -1,0 +1,176 @@
+[
+  {
+    "timestamp": "2026-04-08T19:24:59.785242",
+    "camera_number": null,
+    "detected_user_name": "camara1",
+    "event_type": "login"
+  },
+  {
+    "timestamp": "2026-04-08T19:25:06.433119",
+    "camera_number": 1,
+    "detected_user_name": "Wilfredo",
+    "event_type": "detection"
+  },
+  {
+    "timestamp": "2026-04-08T19:27:37.409827",
+    "camera_number": null,
+    "detected_user_name": "pruebajim",
+    "event_type": "login"
+  },
+  {
+    "timestamp": "2026-04-08T19:27:44.102137",
+    "camera_number": 2,
+    "detected_user_name": "Wilfredo",
+    "event_type": "detection"
+  },
+  {
+    "timestamp": "2026-04-08T19:28:06.491899",
+    "camera_number": null,
+    "detected_user_name": "Wilfredo",
+    "event_type": "login"
+  },
+  {
+    "timestamp": "2026-04-08T19:28:44.451453",
+    "camera_number": 2,
+    "detected_user_name": "Wilfredo",
+    "event_type": "detection"
+  },
+  {
+    "timestamp": "2026-04-08T19:29:09.081140",
+    "camera_number": 1,
+    "detected_user_name": "Wilfredo",
+    "event_type": "detection"
+  },
+  {
+    "timestamp": "2026-04-08T19:30:08.981222",
+    "camera_number": 2,
+    "detected_user_name": "Wilfredo",
+    "event_type": "detection"
+  },
+  {
+    "timestamp": "2026-04-08T19:30:22.175061",
+    "camera_number": 2,
+    "detected_user_name": "camara1",
+    "event_type": "detection"
+  },
+  {
+    "timestamp": "2026-04-08T19:30:28.575293",
+    "camera_number": 2,
+    "detected_user_name": "pruebajim",
+    "event_type": "detection"
+  },
+  {
+    "timestamp": "2026-04-08T19:30:55.142718",
+    "camera_number": 1,
+    "detected_user_name": "pruebajim",
+    "event_type": "detection"
+  },
+  {
+    "timestamp": "2026-04-08T19:30:59.580117",
+    "camera_number": 1,
+    "detected_user_name": "camara1",
+    "event_type": "detection"
+  },
+  {
+    "timestamp": "2026-04-08T19:32:27.923882",
+    "camera_number": null,
+    "detected_user_name": "pruebajim",
+    "event_type": "logout"
+  },
+  {
+    "timestamp": "2026-04-08T19:32:28.185751",
+    "camera_number": null,
+    "detected_user_name": "pruebajim",
+    "event_type": "logout"
+  },
+  {
+    "timestamp": "2026-04-08T19:32:28.455032",
+    "camera_number": null,
+    "detected_user_name": "pruebajim",
+    "event_type": "logout"
+  },
+  {
+    "timestamp": "2026-04-08T19:37:10.107080",
+    "camera_number": 1,
+    "detected_user_name": "Wilfredo",
+    "event_type": "detection"
+  },
+  {
+    "timestamp": "2026-04-08T19:37:15.029459",
+    "camera_number": null,
+    "detected_user_name": "camara1",
+    "event_type": "logout"
+  },
+  {
+    "timestamp": "2026-04-08T19:37:15.275109",
+    "camera_number": null,
+    "detected_user_name": "camara1",
+    "event_type": "logout"
+  },
+  {
+    "timestamp": "2026-04-08T19:37:15.501812",
+    "camera_number": null,
+    "detected_user_name": "camara1",
+    "event_type": "logout"
+  },
+  {
+    "timestamp": "2026-04-08T20:07:25.879494",
+    "camera_number": null,
+    "detected_user_name": "pruebajim",
+    "event_type": "login"
+  },
+  {
+    "timestamp": "2026-04-08T20:07:32.335608",
+    "camera_number": 2,
+    "detected_user_name": "Wilfredo",
+    "event_type": "detection"
+  },
+  {
+    "timestamp": "2026-04-08T20:07:53.644456",
+    "camera_number": null,
+    "detected_user_name": "Wilfredo",
+    "event_type": "login"
+  },
+  {
+    "timestamp": "2026-04-08T20:08:32.982242",
+    "camera_number": 2,
+    "detected_user_name": "Wilfredo",
+    "event_type": "detection"
+  },
+  {
+    "timestamp": "2026-04-08T20:08:35.124005",
+    "camera_number": 2,
+    "detected_user_name": "pruebajim",
+    "event_type": "detection"
+  },
+  {
+    "timestamp": "2026-04-08T20:08:43.799444",
+    "camera_number": 2,
+    "detected_user_name": "camara1",
+    "event_type": "detection"
+  },
+  {
+    "timestamp": "2026-04-08T20:09:33.604869",
+    "camera_number": 2,
+    "detected_user_name": "Wilfredo",
+    "event_type": "detection"
+  },
+  {
+    "timestamp": "2026-04-08T20:09:49.190009",
+    "camera_number": null,
+    "detected_user_name": "pruebajim",
+    "event_type": "logout"
+  },
+  {
+    "timestamp": "2026-04-08T20:09:49.417197",
+    "camera_number": null,
+    "detected_user_name": "pruebajim",
+    "event_type": "logout"
+  },
+  {
+    "timestamp": "2026-04-08T20:09:49.636613",
+    "camera_number": null,
+    "detected_user_name": "pruebajim",
+    "event_type": "logout"
+  }
+]

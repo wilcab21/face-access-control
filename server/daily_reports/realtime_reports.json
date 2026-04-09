@@ -1,0 +1,62 @@
+[
+  {
+    "timestamp": "2026-04-08T20:07:25.880273",
+    "camera_number": null,
+    "detected_user_name": "pruebajim",
+    "event_type": "login"
+  },
+  {
+    "timestamp": "2026-04-08T20:07:32.336501",
+    "camera_number": 2,
+    "detected_user_name": "Wilfredo",
+    "event_type": "detection"
+  },
+  {
+    "timestamp": "2026-04-08T20:07:53.645412",
+    "camera_number": null,
+    "detected_user_name": "Wilfredo",
+    "event_type": "login"
+  },
+  {
+    "timestamp": "2026-04-08T20:08:32.982749",
+    "camera_number": 2,
+    "detected_user_name": "Wilfredo",
+    "event_type": "detection"
+  },
+  {
+    "timestamp": "2026-04-08T20:08:35.126354",
+    "camera_number": 2,
+    "detected_user_name": "pruebajim",
+    "event_type": "detection"
+  },
+  {
+    "timestamp": "2026-04-08T20:08:43.799979",
+    "camera_number": 2,
+    "detected_user_name": "camara1",
+    "event_type": "detection"
+  },
+  {
+    "timestamp": "2026-04-08T20:09:33.605770",
+    "camera_number": 2,
+    "detected_user_name": "Wilfredo",
+    "event_type": "detection"
+  },
+  {
+    "timestamp": "2026-04-08T20:09:49.190522",
+    "camera_number": null,
+    "detected_user_name": "pruebajim",
+    "event_type": "logout"
+  },
+  {
+    "timestamp": "2026-04-08T20:09:49.419952",
+    "camera_number": null,
+    "detected_user_name": "pruebajim",
+    "event_type": "logout"
+  },
+  {
+    "timestamp": "2026-04-08T20:09:49.637166",
+    "camera_number": null,
+    "detected_user_name": "pruebajim",
+    "event_type": "logout"
+  }
+]

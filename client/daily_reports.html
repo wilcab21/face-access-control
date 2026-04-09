@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Reportes Diarios - Face Access</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #334155;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            color: white;
+        }
+
+        .header h1 i {
+            color: #3b82f6;
+            margin-right: 10px;
+        }
+
+        .back-btn {
+            background: #334155;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.3s;
+        }
+
+        .back-btn:hover {
+            background: #475569;
+        }
+
+        /* Selector de fecha */
+        .date-selector {
+            background: #1e293b;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+            border: 1px solid #334155;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .date-selector label {
+            font-weight: 500;
+            color: #cbd5e1;
+        }
+
+        .date-selector input {
+            background: #0f172a;
+            border: 1px solid #3b82f6;
+            padding: 10px 15px;
+            border-radius: 8px;
+            color: white;
+            font-size: 14px;
+        }
+
+        .date-selector button {
+            background: #3b82f6;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        .date-selector button:hover {
+            background: #2563eb;
+        }
+
+        .btn-secondary {
+            background: #475569;
+        }
+
+        .btn-secondary:hover {
+            background: #334155;
+        }
+
+        /* Resumen */
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            background: #1e293b;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid #334155;
+        }
+
+        .summary-card i {
+            font-size: 32px;
+            color: #3b82f6;
+            margin-bottom: 10px;
+        }
+
+        .summary-card .number {
+            font-size: 28px;
+            font-weight: 700;
+            color: white;
+        }
+
+        .summary-card .label {
+            font-size: 13px;
+            color: #94a3b8;
+            margin-top: 5px;
+        }
+
+        /* Tabla de reportes */
+        .reports-table-container {
+            background: #1e293b;
+            border-radius: 15px;
+            border: 1px solid #334155;
+            overflow: hidden;
+        }
+
+        .reports-header {
+            background: #334155;
+            padding: 15px 20px;
+        }
+
+        .reports-header h2 {
+            font-size: 18px;
+            color: white;
+        }
+
+        .reports-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .reports-table th,
+        .reports-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #334155;
+        }
+
+        .reports-table th {
+            background: #2d3a4a;
+            color: white;
+            font-weight: 600;
+        }
+
+        .reports-table td {
+            color: #cbd5e1;
+        }
+
+        .reports-table tr:hover td {
+            background: #2d3a4a;
+        }
+
+        .event-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .event-detection { background: #3b82f6; color: white; }
+        .event-login { background: #27ae60; color: white; }
+        .event-logout { background: #ef4444; color: white; }
+
+        .camera-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .camera-1 { background: #3b82f6; color: white; }
+        .camera-2 { background: #27ae60; color: white; }
+        .camera-3 { background: #e74c3c; color: white; }
+        .camera-none { background: #64748b; color: white; }
+
+        .empty-report {
+            text-align: center;
+            padding: 40px;
+            color: #64748b;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #64748b;
+        }
+
+        .export-btn {
+            background: #27ae60;
+            margin-left: 10px;
+        }
+
+        .export-btn:hover {
+            background: #1e8e50;
+        }
+
+        @media (max-width: 768px) {
+            .reports-table th, .reports-table td {
+                padding: 8px 10px;
+                font-size: 12px;
+            }
+            body {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-calendar-alt"></i> Reportes Diarios</h1>
+            <a href="admin_dashboard.html" class="back-btn"><i class="fas fa-arrow-left"></i> Volver</a>
+        </div>
+
+        <div class="date-selector">
+            <label><i class="fas fa-calendar"></i> Seleccionar fecha:</label>
+            <input type="date" id="datePicker">
+            <button id="loadReportBtn"><i class="fas fa-search"></i> Cargar Reporte</button>
+            <button id="todayBtn" class="btn-secondary"><i class="fas fa-calendar-day"></i> Hoy</button>
+            <button id="exportBtn" class="export-btn"><i class="fas fa-download"></i> Exportar JSON</button>
+        </div>
+
+        <div class="summary-cards" id="summaryCards" style="display: none;">
+            <div class="summary-card">
+                <i class="fas fa-eye"></i>
+                <div class="number" id="totalDetections">0</div>
+                <div class="label">Detecciones</div>
+            </div>
+            <div class="summary-card">
+                <i class="fas fa-sign-in-alt"></i>
+                <div class="number" id="totalLogins">0</div>
+                <div class="label">Ingresos</div>
+            </div>
+            <div class="summary-card">
+                <i class="fas fa-sign-out-alt"></i>
+                <div class="number" id="totalLogouts">0</div>
+                <div class="label">Salidas</div>
+            </div>
+            <div class="summary-card">
+                <i class="fas fa-clock"></i>
+                <div class="number" id="dateLabel">-</div>
+                <div class="label">Fecha</div>
+            </div>
+        </div>
+
+        <div class="reports-table-container">
+            <div class="reports-header">
+                <h2><i class="fas fa-list"></i> Registros del día</h2>
+            </div>
+            <div id="reportsContent" class="loading">
+                <i class="fas fa-spinner fa-pulse"></i> Seleccione una fecha para ver los reportes
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = '/api';
+        let currentReports = [];
+
+        function formatDate(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}_${month}_${day}`;
+        }
+
+        function formatDisplayDate(dateStr) {
+            const [year, month, day] = dateStr.split('_');
+            return `${day}/${month}/${year}`;
+        }
+
+        async function loadReports(date) {
+            const dateStr = formatDate(date);
+            document.getElementById('reportsContent').innerHTML = '<div class="loading"><i class="fas fa-spinner fa-pulse"></i> Cargando reportes...</div>';
+            
+            try {
+                const response = await fetch(`${API_URL}/reports/daily?date=${dateStr}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    currentReports = data.reports || [];
+                    displayReports(currentReports, data.date);
+                    displaySummary(currentReports, data.date);
+                } else {
+                    document.getElementById('reportsContent').innerHTML = '<div class="empty-report"><i class="fas fa-exclamation-triangle"></i><p>Error al cargar reportes</p></div>';
+                    document.getElementById('summaryCards').style.display = 'none';
+                }
+            } catch (err) {
+                console.error('Error:', err);
+                document.getElementById('reportsContent').innerHTML = '<div class="empty-report"><i class="fas fa-exclamation-triangle"></i><p>Error de conexión</p></div>';
+                document.getElementById('summaryCards').style.display = 'none';
+            }
+        }
+
+        function displaySummary(reports, dateStr) {
+            const detections = reports.filter(r => r.event_type === 'detection').length;
+            const logins = reports.filter(r => r.event_type === 'login').length;
+            const logouts = reports.filter(r => r.event_type === 'logout').length;
+            
+            document.getElementById('totalDetections').textContent = detections;
+            document.getElementById('totalLogins').textContent = logins;
+            document.getElementById('totalLogouts').textContent = logouts;
+            document.getElementById('dateLabel').textContent = formatDisplayDate(dateStr);
+            document.getElementById('summaryCards').style.display = 'grid';
+        }
+
+        function displayReports(reports, dateStr) {
+            const container = document.getElementById('reportsContent');
+            
+            if (!reports || reports.length === 0) {
+                container.innerHTML = '<div class="empty-report"><i class="fas fa-inbox"></i><p>No hay reportes para esta fecha</p></div>';
+                return;
+            }
+            
+            let html = `
+                <table class="reports-table">
+                    <thead>
+                        <tr><th>Hora</th><th>Evento</th><th>Cámara</th><th>Usuario</th></tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            // Ordenar por timestamp ascendente
+            reports.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+            
+            reports.forEach(report => {
+                const time = new Date(report.timestamp).toLocaleTimeString();
+                
+                let eventBadge = '';
+                if (report.event_type === 'detection') eventBadge = '<span class="event-badge event-detection"><i class="fas fa-eye"></i> Detección</span>';
+                else if (report.event_type === 'login') eventBadge = '<span class="event-badge event-login"><i class="fas fa-sign-in-alt"></i> Ingreso</span>';
+                else if (report.event_type === 'logout') eventBadge = '<span class="event-badge event-logout"><i class="fas fa-sign-out-alt"></i> Salida</span>';
+                else eventBadge = '<span class="event-badge">Desconocido</span>';
+                
+                let cameraBadge = '';
+                if (report.camera_number === 1) cameraBadge = '<span class="camera-badge camera-1"><i class="fas fa-camera"></i> Cámara 1</span>';
+                else if (report.camera_number === 2) cameraBadge = '<span class="camera-badge camera-2"><i class="fas fa-camera"></i> Cámara 2</span>';
+                else if (report.camera_number === 3) cameraBadge = '<span class="camera-badge camera-3"><i class="fas fa-camera"></i> Cámara 3</span>';
+                else cameraBadge = '<span class="camera-badge camera-none"><i class="fas fa-user"></i> Sistema</span>';
+                
+                html += `
+                    <tr>
+                        <td>${time}</td>
+                        <td>${eventBadge}</td>
+                        <td>${cameraBadge}</td>
+                        <td><strong>${escapeHtml(report.detected_user_name || 'Desconocido')}</strong></td>
+                    </tr>
+                `;
+            });
+            
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function exportToJSON() {
+            if (currentReports.length === 0) {
+                alert('No hay reportes para exportar');
+                return;
+            }
+            
+            const dateStr = document.getElementById('datePicker').value;
+            const dataStr = JSON.stringify(currentReports, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `reporte_${dateStr}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Configurar fecha por defecto (hoy)
+        const today = new Date();
+        const year = today.getFullYear();
+        const month = String(today.getMonth() + 1).padStart(2, '0');
+        const day = String(today.getDate()).padStart(2, '0');
+        document.getElementById('datePicker').value = `${year}-${month}-${day}`;
+        
+        // Event listeners
+        document.getElementById('loadReportBtn').addEventListener('click', () => {
+            const dateStr = document.getElementById('datePicker').value;
+            if (dateStr) {
+                const [y, m, d] = dateStr.split('-');
+                const selectedDate = new Date(y, m - 1, d);
+                loadReports(selectedDate);
+            }
+        });
+        
+        document.getElementById('todayBtn').addEventListener('click', () => {
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = String(today.getMonth() + 1).padStart(2, '0');
+            const day = String(today.getDate()).padStart(2, '0');
+            document.getElementById('datePicker').value = `${year}-${month}-${day}`;
+            loadReports(today);
+        });
+        
+        document.getElementById('exportBtn').addEventListener('click', exportToJSON);
+        
+        // Cargar reporte de hoy automáticamente
+        loadReports(today);
+    </script>
+</body>
+</html>

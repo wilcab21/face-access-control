@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Panel de Administración - Face Access</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .admin-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .admin-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .admin-header h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        .admin-header p {
+            color: #7f8c8d;
+        }
+        .cards-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: center;
+        }
+        .admin-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            flex: 1;
+            min-width: 250px;
+            max-width: 300px;
+        }
+        .admin-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        }
+        .admin-card .icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+        .admin-card h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+        .admin-card p {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+        .logout-btn {
+            display: inline-block;
+            margin-top: 40px;
+            padding: 12px 30px;
+            background: #e74c3c;
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            transition: background 0.3s;
+        }
+        .logout-btn:hover {
+            background: #c0392b;
+        }
+        .nav-buttons {
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <div class="admin-header">
+            <h1>👑 Panel de Administración</h1>
+            <p>Bienvenido, <span id="adminName">Administrador</span></p>
+        </div>
+
+        <div class="cards-container">
+            <div class="admin-card" onclick="location.href='user_list.html'">
+                <div class="icon">👥</div>
+                <h3>Lista de Usuarios</h3>
+                <p>Ver, gestionar y cambiar roles de usuarios</p>
+            </div>
+
+            <div class="admin-card" onclick="location.href='camera_view.html'">
+                <div class="icon">📷</div>
+                <h3>Cámaras de Seguridad</h3>
+                <p>Ver en tiempo real las cámaras configuradas</p>
+            </div>
+
+            <div class="admin-card" onclick="location.href='camera_settings.html'">
+                <div class="icon">⚙️</div>
+                <h3>Ajustes de Cámara</h3>
+                <p>Configurar número de cámara de este dispositivo</p>
+            </div>
+        </div>
+
+        <div class="nav-buttons">
+            <a href="verify.html" class="logout-btn">🔙 Volver a Verificación</a>
+        </div>
+    </div>
+
+    <script>
+        // Mostrar nombre del administrador (puedes obtenerlo del sessionStorage)
+        const adminName = sessionStorage.getItem('adminName') || 'Administrador';
+        document.getElementById('adminName').textContent = adminName;
+    </script>
+</body>
+</html>

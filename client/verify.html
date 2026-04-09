@@ -2,49 +2,287 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <title>FaceAccess - Verificar Ingreso</title>
-    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <style>
-        .nav-button {
-            position: absolute;
-            top: 20px;
-            left: 20px;
-            background: rgba(255,255,255,0.2);
-            color: white;
-            padding: 10px 20px;
-            border-radius: 25px;
-            text-decoration: none;
-            font-weight: bold;
-            backdrop-filter: blur(5px);
-            border: 1px solid rgba(255,255,255,0.3);
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
-        .nav-button:hover {
-            background: rgba(255,255,255,0.3);
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0f172a;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
         }
+
         .verify-container {
-            max-width: 600px;
-            margin: 0 auto;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .card {
+            background: #1e293b;
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid #334155;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+        .video-wrapper {
+            background: #0f172a;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            aspect-ratio: 16 / 9;
+        }
+
+        .video-wrapper video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .btn-verify {
+            width: 100%;
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-bottom: 15px;
+        }
+
+        .btn-verify:hover {
+            background: #2563eb;
+        }
+
+        .btn-verify:disabled {
+            background: #475569;
+            cursor: not-allowed;
+        }
+
+        .result-box {
+            background: #0f172a;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        .result-box.success {
+            background: #064e3b;
+            border-left: 4px solid #27ae60;
+        }
+
+        .result-box.error {
+            background: #7f1a1a;
+            border-left: 4px solid #ef4444;
+        }
+
+        .result-box.info {
+            background: #1e3a5f;
+            border-left: 4px solid #3b82f6;
+        }
+
+        .result-box .message {
+            color: white;
+            font-size: 14px;
+        }
+
+        .result-box .user-details {
+            margin-top: 10px;
+            font-size: 13px;
+            color: #94a3b8;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 15px;
+            color: #3b82f6;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
         }
     </style>
 </head>
 <body>
-    <a href="index.html" class="nav-button">← Volver al Portal</a>
-    
     <div class="verify-container">
-        <div class="panel">
-            <h2>🔍 Verificar Acceso</h2>
-            <video id="video" width="100%" height="auto" autoplay></video>
-            <canvas id="canvas" style="display:none;"></canvas>
-            <button id="captureBtn">📸 Capturar y Verificar</button>
-            <div id="result"></div>
+        <div class="card">
+            <div class="header">
+                <h1><i class="fas fa-fingerprint"></i> Verificación Facial</h1>
+                <p>Mire a la cámara para verificar su identidad</p>
+            </div>
+
+            <div class="video-wrapper">
+                <video id="video" autoplay muted playsinline></video>
+            </div>
+
+            <button id="captureBtn" class="btn-verify">
+                <i class="fas fa-camera"></i> Verificar Rostro
+            </button>
+
+            <div id="result" class="result-box" style="display: none;"></div>
+
+            <a href="index.html" class="back-link">
+                <i class="fas fa-arrow-left"></i> Volver al inicio
+            </a>
         </div>
     </div>
-    
-    <script src="js/app.js"></script>
+
+    <canvas id="canvas" style="display: none;"></canvas>
+
     <script>
-        // Forzar modo verify
-        window.mode = 'verify';
+        const API_URL = '/api';
+        let stream = null;
+
+        const video = document.getElementById('video');
+        const captureBtn = document.getElementById('captureBtn');
+        const resultDiv = document.getElementById('result');
+
+        async function initCamera() {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                video.srcObject = stream;
+                console.log('Cámara iniciada');
+                return true;
+            } catch (err) {
+                console.error('Error:', err);
+                showMessage('No se pudo acceder a la cámara. Verifica los permisos.', 'error');
+                return false;
+            }
+        }
+
+        function showMessage(msg, type, userData = null) {
+            resultDiv.style.display = 'block';
+            resultDiv.className = `result-box ${type}`;
+            
+            if (type === 'success' && userData) {
+                let userInfo = '';
+                if (userData.role === 'verificado' || (userData.role !== 'administrador' && userData.role !== 'camara1' && userData.role !== 'camara2' && userData.role !== 'camara3')) {
+                    const lastVerified = userData.last_verified_at ? new Date(userData.last_verified_at).toLocaleString() : new Date().toLocaleString();
+                    userInfo = `
+                        <div class="user-details">
+                            <i class="fas fa-user-check"></i> Usuario: ${userData.username}<br>
+                            <i class="fas fa-envelope"></i> Email: ${userData.email || 'No registrado'}<br>
+                            <i class="fas fa-clock"></i> Hora: ${lastVerified}<br>
+                            <i class="fas fa-check-circle"></i> Ya puede ingresar
+                        </div>
+                    `;
+                }
+                resultDiv.innerHTML = `
+                    <div class="message">${msg}</div>
+                    ${userInfo}
+                `;
+            } else {
+                resultDiv.innerHTML = `<div class="message">${msg}</div>`;
+            }
+            
+            setTimeout(() => {
+                resultDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        function captureImageFromVideo(videoElement) {
+            return new Promise((resolve) => {
+                const canvas = document.getElementById('canvas');
+                const context = canvas.getContext('2d');
+                canvas.width = videoElement.videoWidth;
+                canvas.height = videoElement.videoHeight;
+                context.drawImage(videoElement, 0, 0, canvas.width, canvas.height);
+                canvas.toBlob(resolve, 'image/jpeg', 1.0);
+            });
+        }
+
+        captureBtn.addEventListener('click', async () => {
+            captureBtn.disabled = true;
+            showMessage('Procesando verificación...', 'info');
+
+            try {
+                const blob = await captureImageFromVideo(video);
+                const formData = new FormData();
+                formData.append('image', blob, 'capture.jpg');
+
+                const response = await fetch(`${API_URL}/verify`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    sessionStorage.setItem('userRole', data.role);
+                    sessionStorage.setItem('userName', data.user?.username || '');
+                    sessionStorage.setItem('userEmail', data.user?.email || '');
+                    
+                    if (data.role === 'administrador') {
+                        sessionStorage.setItem('adminName', data.user?.username || 'Administrador');
+                        showMessage('✅ Acceso permitido. Redirigiendo al panel de administrador...', 'success');
+                        setTimeout(() => {
+                            window.location.href = 'admin_dashboard.html';
+                        }, 1500);
+                    } 
+                    else if (data.role === 'camara1' || data.role === 'camara2' || data.role === 'camara3') {
+                        sessionStorage.setItem('cameraUsername', data.user?.username);
+                        sessionStorage.setItem('cameraRole', data.role);
+                        showMessage(`✅ Acceso permitido. Redirigiendo a pantalla de Cámara ${data.role.slice(-1)}...`, 'success');
+                        setTimeout(() => {
+                            window.location.href = 'camera_display.html';
+                        }, 1500);
+                    }
+                    else if (data.role === 'verificado') {
+                        showMessage('✅ USUARIO VERIFICADO', 'success', {
+                            username: data.user?.username,
+                            email: data.user?.email,
+                            last_verified_at: data.user?.last_verified_at,
+                            role: data.role
+                        });
+                    }
+                    else {
+                        showMessage('⏳ Esperando verificación...', 'info');
+                    }
+                } else {
+                    showMessage(`❌ ${data.message || 'Acceso denegado'}`, 'error');
+                }
+            } catch (err) {
+                showMessage(`Error de conexión: ${err.message}`, 'error');
+            } finally {
+                captureBtn.disabled = false;
+            }
+        });
+
+        initCamera();
     </script>
 </body>
 </html>

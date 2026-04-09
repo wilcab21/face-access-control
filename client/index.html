@@ -2,70 +2,181 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FaceAccess - Portal Biométrico</title>
-    <link rel="stylesheet" href="css/style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>FaceAccess - Control de Acceso Facial</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <style>
-        .portal-container {
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            min-height: 100vh;
             display: flex;
-            flex-direction: column;
             align-items: center;
             justify-content: center;
-            min-height: 80vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
             text-align: center;
+            margin-bottom: 50px;
         }
-        .portal-title {
-            font-size: 2.5rem;
-            margin-bottom: 10px;
+
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            padding: 15px 30px;
+            border-radius: 60px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.3);
+        }
+
+        .logo i {
+            font-size: 32px;
             color: white;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
         }
-        .portal-subtitle {
-            font-size: 1.2rem;
-            margin-bottom: 40px;
-            color: rgba(255,255,255,0.9);
+
+        .logo h1 {
+            font-size: 24px;
+            color: white;
+            font-weight: 700;
         }
-        .button-container {
-            display: flex;
+
+        .subtitle {
+            color: #94a3b8;
+            font-size: 16px;
+        }
+
+        /* Cards Grid */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
             gap: 30px;
-            flex-wrap: wrap;
-            justify-content: center;
+            max-width: 800px;
+            margin: 0 auto;
         }
-        .portal-button {
-            padding: 20px 40px;
-            font-size: 1.5rem;
-            border: none;
-            border-radius: 15px;
+
+        .card {
+            background: #1e293b;
+            border-radius: 24px;
+            padding: 35px 25px;
+            text-align: center;
             cursor: pointer;
-            transition: transform 0.3s, box-shadow 0.3s;
-            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            transition: all 0.3s;
+            border: 1px solid #334155;
+            text-decoration: none;
+            display: block;
         }
-        .portal-button:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+
+        .card:hover {
+            transform: translateY(-8px);
+            border-color: #3b82f6;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
         }
-        .btn-verify {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+
+        .card-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px auto;
+        }
+
+        .card-icon i {
+            font-size: 36px;
             color: white;
         }
-        .btn-register {
-            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+
+        .card h2 {
             color: white;
+            font-size: 22px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .card p {
+            color: #94a3b8;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        .footer i {
+            color: #ef4444;
+        }
+
+        @media (max-width: 768px) {
+            .cards-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            .logo {
+                padding: 12px 24px;
+            }
+            .logo i {
+                font-size: 24px;
+            }
+            .logo h1 {
+                font-size: 18px;
+            }
         }
     </style>
 </head>
 <body>
-    <div class="portal-container">
-        <h1 class="portal-title">FaceAccess</h1>
-        <h2 class="portal-subtitle">Portal de Autenticación Biométrica</h2>
-        
-        <div class="button-container">
-            <button class="portal-button btn-verify" onclick="window.location.href='verify.html'">
-                🔍 Verificar Ingreso
-            </button>
-            <button class="portal-button btn-register" onclick="window.location.href='register.html'">
-                👤 Nuevo Usuario
-            </button>
+    <div class="container">
+        <div class="header">
+            <div class="logo">
+                <i class="fas fa-shield-alt"></i>
+                <h1>FaceAccess</h1>
+            </div>
+            <p class="subtitle">Sistema de Control de Acceso por Reconocimiento Facial</p>
+        </div>
+
+        <div class="cards-grid">
+            <a href="verify.html" class="card">
+                <div class="card-icon">
+                    <i class="fas fa-fingerprint"></i>
+                </div>
+                <h2>Verificar Usuario</h2>
+                <p>Acceda al sistema mediante reconocimiento facial. Rápido, seguro y confiable.</p>
+            </a>
+
+            <a href="register.html" class="card">
+                <div class="card-icon">
+                    <i class="fas fa-user-plus"></i>
+                </div>
+                <h2>Nuevo Usuario</h2>
+                <p>Registre un nuevo usuario en el sistema con su rostro y datos personales.</p>
+            </a>
+        </div>
+
+        <div class="footer">
+            <p><i class="fas fa-shield-alt"></i> Sistema seguro con reconocimiento facial | <i class="fas fa-clock"></i> Monitoreo 24/7</p>
         </div>
     </div>
 </body>

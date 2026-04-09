@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Ver Cámaras - Face Access</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); min-height: 100vh; margin: 0; padding: 20px; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        h1 { text-align: center; color: white; margin-bottom: 10px; }
+        .subtitle { text-align: center; color: #aaa; margin-bottom: 30px; }
+        .cameras-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 20px; }
+        .camera-card { background: #0f0f1a; border-radius: 15px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+        .camera-header { background: #16213e; padding: 12px; text-align: center; color: white; font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
+        .camera-video { background: #000; min-height: 250px; display: flex; align-items: center; justify-content: center; position: relative; }
+        .camera-video img { width: 100%; height: auto; display: block; }
+        .camera-video .offline-placeholder { text-align: center; color: #666; padding: 40px; }
+        .camera-video .offline-placeholder span { font-size: 48px; display: block; margin-bottom: 10px; }
+        .camera-status { padding: 8px; text-align: center; font-size: 12px; font-weight: bold; }
+        .status-online { background: #27ae60; color: white; }
+        .status-offline { background: #7f8c8d; color: white; }
+        .cameras-list { background: white; border-radius: 15px; padding: 20px; margin-top: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+        .cameras-list h3 { margin-bottom: 15px; color: #2c3e50; }
+        .camera-list-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px solid #ddd; }
+        .camera-list-item:last-child { border-bottom: none; }
+        .camera-name { font-weight: bold; }
+        .camera-online { color: #27ae60; font-weight: bold; }
+        .camera-offline { color: #7f8c8d; }
+        .back-btn { display: inline-block; margin-top: 20px; padding: 10px 20px; background: #3498db; color: white; text-decoration: none; border-radius: 5px; text-align: center; }
+        .flex-center { display: flex; justify-content: center; }
+        .refresh-info { text-align: center; font-size: 12px; color: #aaa; margin-top: 15px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📷 Cámaras de Seguridad</h1>
+        <div class="subtitle">Transmisión en vivo</div>
+
+        <div class="cameras-grid" id="camerasGrid">
+            <div class="camera-card" id="camera1Card">
+                <div class="camera-header">
+                    <span>📹 Cámara 1</span>
+                    <span id="viewers1" style="font-size: 11px;"></span>
+                </div>
+                <div class="camera-video" id="video1Container">
+                    <div class="offline-placeholder">
+                        <span>📷</span>
+                        <p>Sin conexión</p>
+                    </div>
+                </div>
+                <div class="camera-status status-offline" id="status1">OFFLINE</div>
+            </div>
+
+            <div class="camera-card" id="camera2Card">
+                <div class="camera-header">
+                    <span>📹 Cámara 2</span>
+                    <span id="viewers2" style="font-size: 11px;"></span>
+                </div>
+                <div class="camera-video" id="video2Container">
+                    <div class="offline-placeholder">
+                        <span>📷</span>
+                        <p>Sin conexión</p>
+                    </div>
+                </div>
+                <div class="camera-status status-offline" id="status2">OFFLINE</div>
+            </div>
+        </div>
+
+        <div style="display: flex; justify-content: center;">
+            <div class="camera-card" id="camera3Card" style="width: 100%; max-width: 500px;">
+                <div class="camera-header">
+                    <span>📹 Cámara 3</span>
+                    <span id="viewers3" style="font-size: 11px;"></span>
+                </div>
+                <div class="camera-video" id="video3Container">
+                    <div class="offline-placeholder">
+                        <span>📷</span>
+                        <p>Sin conexión</p>
+                    </div>
+                </div>
+                <div class="camera-status status-offline" id="status3">OFFLINE</div>
+            </div>
+        </div>
+
+        <div class="cameras-list">
+            <h3>📋 Estado de Cámaras</h3>
+            <div id="cameraList">
+                <div class="camera-list-item">
+                    <span class="camera-name">📹 Cámara 1</span>
+                    <span id="listStatus1" class="camera-offline">● Offline</span>
+                </div>
+                <div class="camera-list-item">
+                    <span class="camera-name">📹 Cámara 2</span>
+                    <span id="listStatus2" class="camera-offline">● Offline</span>
+                </div>
+                <div class="camera-list-item">
+                    <span class="camera-name">📹 Cámara 3</span>
+                    <span id="listStatus3" class="camera-offline">● Offline</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex-center">
+            <a href="admin_panel.html" class="back-btn">← Volver al Panel</a>
+        </div>
+        <div class="refresh-info" id="refreshInfo">
+            Actualizando imágenes cada 1 segundo
+        </div>
+    </div>
+
+    <script>
+        let activeCameras = {1: false, 2: false, 3: false};
+        let imageIntervals = {1: null, 2: null, 3: null};
+        
+        async function loadCameraStatus() {
+            try {
+                const response = await fetch('/api/camera/status');
+                const data = await response.json();
+                
+                if (data.success) {
+                    for (let i = 1; i <= 3; i++) {
+                        const isOnline = data.cameras[`camera_${i}`].is_active;
+                        
+                        if (isOnline && !activeCameras[i]) {
+                            // Cámara se volvió online - empezar a cargar imágenes
+                            activeCameras[i] = true;
+                            startLoadingImages(i);
+                        } else if (!isOnline && activeCameras[i]) {
+                            // Cámara se volvió offline - dejar de cargar imágenes
+                            activeCameras[i] = false;
+                            stopLoadingImages(i);
+                        }
+                        
+                        updateCameraUI(i, isOnline);
+                    }
+                }
+            } catch (err) {
+                console.error('Error al cargar estado:', err);
+            }
+        }
+        
+        function startLoadingImages(cameraNumber) {
+            if (imageIntervals[cameraNumber]) {
+                clearInterval(imageIntervals[cameraNumber]);
+            }
+            
+            // Cargar imagen inmediatamente
+            loadImage(cameraNumber);
+            
+            // Luego cada 500ms (2 fps)
+            imageIntervals[cameraNumber] = setInterval(() => {
+                loadImage(cameraNumber);
+            }, 500);
+        }
+        
+        function stopLoadingImages(cameraNumber) {
+            if (imageIntervals[cameraNumber]) {
+                clearInterval(imageIntervals[cameraNumber]);
+                imageIntervals[cameraNumber] = null;
+            }
+            
+            // Restaurar placeholder
+            const container = document.getElementById(`video${cameraNumber}Container`);
+            if (container) {
+                container.innerHTML = `
+                    <div class="offline-placeholder">
+                        <span>📷</span>
+                        <p>Sin conexión</p>
+                    </div>
+                `;
+            }
+        }
+        
+        async function loadImage(cameraNumber) {
+            try {
+                const response = await fetch(`/api/camera/get_image/${cameraNumber}?t=${Date.now()}`);
+                const data = await response.json();
+                
+                if (data.success && data.image) {
+                    const container = document.getElementById(`video${cameraNumber}Container`);
+                    if (container) {
+                        container.innerHTML = `<img src="data:image/jpeg;base64,${data.image}" style="width:100%; height:auto;">`;
+                    }
+                }
+            } catch (err) {
+                // No hay imagen aún, ignorar
+            }
+        }
+        
+        function updateCameraUI(cameraNumber, isOnline) {
+            const statusDiv = document.getElementById(`status${cameraNumber}`);
+            const listStatusSpan = document.getElementById(`listStatus${cameraNumber}`);
+            
+            if (statusDiv) {
+                if (isOnline) {
+                    statusDiv.textContent = 'ONLINE - TRANSMITIENDO';
+                    statusDiv.className = 'camera-status status-online';
+                } else {
+                    statusDiv.textContent = 'OFFLINE';
+                    statusDiv.className = 'camera-status status-offline';
+                }
+            }
+            
+            if (listStatusSpan) {
+                if (isOnline) {
+                    listStatusSpan.textContent = '● Online';
+                    listStatusSpan.className = 'camera-online';
+                } else {
+                    listStatusSpan.textContent = '● Offline';
+                    listStatusSpan.className = 'camera-offline';
+                }
+            }
+        }
+        
+        // Inicializar
+        loadCameraStatus();
+        
+        // Actualizar estado cada 3 segundos
+        setInterval(loadCameraStatus, 3000);
+        
+        window.addEventListener('beforeunload', () => {
+            for (let i = 1; i <= 3; i++) {
+                if (imageIntervals[i]) {
+                    clearInterval(imageIntervals[i]);
+                }
+            }
+        });
+    </script>
+</body>
+</html>

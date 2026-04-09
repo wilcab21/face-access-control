@@ -2,53 +2,48 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FaceAccess - Nuevo Usuario</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Registrar Usuario - Face Access</title>
     <link rel="stylesheet" href="css/style.css">
-    <style>
-        .nav-button {
-            position: absolute;
-            top: 20px;
-            left: 20px;
-            background: rgba(255,255,255,0.2);
-            color: white;
-            padding: 10px 20px;
-            border-radius: 25px;
-            text-decoration: none;
-            font-weight: bold;
-            backdrop-filter: blur(5px);
-            border: 1px solid rgba(255,255,255,0.3);
-        }
-        .nav-button:hover {
-            background: rgba(255,255,255,0.3);
-        }
-        .register-container {
-            max-width: 600px;
-            margin: 0 auto;
-        }
-    </style>
 </head>
 <body>
-    <a href="index.html" class="nav-button">← Volver al Portal</a>
-    
-    <div class="register-container">
-        <div class="panel">
-            <h2>👤 Nuevo Usuario</h2>
+    <div class="container">
+        <div class="header">
+            <h1>📝 Registrar Nuevo Usuario</h1>
+            <p>Completa el formulario y captura tu rostro</p>
+        </div>
+
+        <div class="form-section">
             <form id="registerForm">
-                <input type="text" id="username" placeholder="Nombre de usuario" required>
-                <input type="email" id="email" placeholder="Email (opcional)">
-                <video id="regVideo" width="100%" height="auto" autoplay></video>
-                <button type="button" id="regCaptureBtn">📸 Capturar Foto</button>
+                <div class="form-group">
+                    <label for="username">Nombre de usuario:</label>
+                    <input type="text" id="username" required placeholder="Ej: juanperez">
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email (opcional):</label>
+                    <input type="email" id="email" placeholder="correo@ejemplo.com">
+                </div>
+
+                <div class="camera-container">
+                    <video id="regVideo" autoplay muted></video>
+                    <button type="button" id="regCaptureBtn" class="capture-btn">📸 Capturar Foto</button>
+                </div>
+
                 <button type="submit" id="registerBtn" disabled>✅ Registrar Usuario</button>
             </form>
             <div id="regResult"></div>
         </div>
+
+        <div class="nav-buttons">
+            <a href="verify.html" class="nav-btn">Ir a Verificar Acceso</a>
+            <a href="index.html" class="nav-btn">Volver al Inicio</a>
+        </div>
     </div>
-    
+
+    <!-- Canvas oculto para procesar imágenes -->
+    <canvas id="canvas" style="display: none;"></canvas>
+
     <script src="js/app.js"></script>
-    <script>
-        
-        window.mode = 'register';
-    </script>
 </body>
 </html>

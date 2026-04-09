@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Configurar Cámara - Face Access</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        * { box-sizing: border-box; }
+        body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; margin: 0; padding: 20px; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .card { background: white; border-radius: 20px; padding: 25px; margin-bottom: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); }
+        h1 { margin: 0 0 10px 0; color: #2c3e50; text-align: center; }
+        .subtitle { text-align: center; color: #7f8c8d; margin-bottom: 25px; }
+        .camera-preview { background: #1a1a2e; border-radius: 15px; overflow: hidden; margin-bottom: 20px; }
+        .camera-preview video { width: 100%; height: auto; display: block; }
+        .info-box { background: #e8f4fd; border-radius: 10px; padding: 15px; margin-bottom: 20px; text-align: center; }
+        .info-box.streaming { background: #d4edda; color: #155724; }
+        .buttons { display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; margin-bottom: 20px; }
+        .btn { padding: 12px 25px; font-size: 16px; font-weight: bold; border: none; border-radius: 10px; cursor: pointer; transition: transform 0.2s; }
+        .btn:hover { transform: scale(1.02); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        .btn-primary { background: #3498db; color: white; }
+        .btn-success { background: #27ae60; color: white; }
+        .btn-danger { background: #e74c3c; color: white; }
+        .btn-warning { background: #f39c12; color: white; }
+        .status-badge { display: inline-block; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+        .status-streaming { background: #e74c3c; color: white; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.7; } 100% { opacity: 1; } }
+        .message { padding: 12px; margin: 10px 0; border-radius: 8px; text-align: center; }
+        .message.success { background: #d4edda; color: #155724; }
+        .message.error { background: #f8d7da; color: #721c24; }
+        .message.info { background: #d1ecf1; color: #0c5460; }
+        .back-btn { display: inline-block; padding: 10px 20px; background: #6c757d; color: white; text-decoration: none; border-radius: 8px; text-align: center; }
+        .flex-center { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; }
+        .peer-info { font-size: 12px; color: #666; text-align: center; margin-top: 15px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>📹 Configurar Cámara</h1>
+            <div class="subtitle">Este dispositivo transmitirá su cámara</div>
+
+            <div class="camera-preview">
+                <video id="localVideo" autoplay muted playsinline></video>
+            </div>
+
+            <div id="statusInfo" class="info-box">
+                🔍 Selecciona un número de cámara para comenzar
+            </div>
+
+            <div class="buttons">
+                <button id="btnCam1" class="btn btn-primary" data-cam="1">🎥 Configurar como Cámara 1</button>
+                <button id="btnCam2" class="btn btn-primary" data-cam="2">🎥 Configurar como Cámara 2</button>
+                <button id="btnCam3" class="btn btn-primary" data-cam="3">🎥 Configurar como Cámara 3</button>
+            </div>
+
+            <div id="actionButtons" style="display: none;">
+                <div class="buttons">
+                    <button id="btnStartStreaming" class="btn btn-success">▶️ Iniciar Transmisión</button>
+                    <button id="btnStopStreaming" class="btn btn-danger">⏹️ Detener Transmisión</button>
+                    <button id="btnRelease" class="btn btn-warning">🔓 Liberar Cámara</button>
+                </div>
+            </div>
+
+            <div id="message"></div>
+            <div class="peer-info" id="peerInfo"></div>
+            <div class="flex-center">
+                <a href="admin_panel.html" class="back-btn">← Volver al Panel</a>
+            </div>
+        </div>
+    </div>
+
+    <canvas id="canvas" style="display: none;"></canvas>
+
+    <script>
+        let localStream = null;
+        let currentCameraNumber = null;
+        let isStreaming = false;
+        let streamInterval = null;
+        
+        const localVideo = document.getElementById('localVideo');
+        const statusInfo = document.getElementById('statusInfo');
+        const messageDiv = document.getElementById('message');
+        const actionButtonsDiv = document.getElementById('actionButtons');
+        const peerInfo = document.getElementById('peerInfo');
+        
+        // Inicializar cámara local
+        async function initCamera() {
+            try {
+                localStream = await navigator.mediaDevices.getUserMedia({ 
+                    video: true,
+                    audio: false
+                });
+                localVideo.srcObject = localStream;
+                showMessage('Cámara iniciada correctamente', 'success');
+                return true;
+            } catch (err) {
+                console.error('Error:', err);
+                showMessage('No se pudo acceder a la cámara. Verifica los permisos.', 'error');
+                return false;
+            }
+        }
+        
+        // Liberar cámara (limpiar estado)
+        async function releaseCamera() {
+            if (currentCameraNumber) {
+                // Detener transmisión si está activa
+                if (isStreaming) {
+                    stopStreaming();
+                }
+                
+                // Llamar al endpoint para liberar la cámara
+                try {
+                    const response = await fetch('/api/camera/config', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            camera_number: currentCameraNumber,
+                            is_active: false
+                        })
+                    });
+                    
+                    if (response.ok) {
+                        showMessage(`✅ Cámara ${currentCameraNumber} liberada correctamente`, 'success');
+                    }
+                } catch (err) {
+                    console.error('Error al liberar cámara:', err);
+                }
+                
+                currentCameraNumber = null;
+                actionButtonsDiv.style.display = 'none';
+                statusInfo.innerHTML = '🔍 Cámara liberada. Puedes seleccionar otro número.';
+                
+                // Reactivar botones de configuración
+                document.querySelectorAll('.btn-primary').forEach(btn => {
+                    btn.disabled = false;
+                    btn.style.opacity = '1';
+                });
+            }
+        }
+        
+        // Configurar número de cámara
+        async function configureCamera(cameraNumber) {
+            // Verificar si el número está disponible
+            try {
+                const response = await fetch(`/api/camera/status`);
+                const data = await response.json();
+                
+                if (data.success && data.cameras[`camera_${cameraNumber}`].is_active) {
+                    showMessage(`❌ La Cámara ${cameraNumber} ya está en uso por otro dispositivo`, 'error');
+                    return;
+                }
+            } catch (err) {
+                console.error('Error al verificar estado:', err);
+            }
+            
+            currentCameraNumber = cameraNumber;
+            
+            // Actualizar UI
+            document.querySelectorAll('.btn-primary').forEach(btn => {
+                btn.disabled = true;
+                btn.style.opacity = '0.5';
+            });
+            document.getElementById(`btnCam${cameraNumber}`).style.opacity = '1';
+            document.getElementById(`btnCam${cameraNumber}`).disabled = false;
+            
+            statusInfo.innerHTML = `✅ Configurado como <strong>Cámara ${cameraNumber}</strong><br>Presiona "Iniciar Transmisión" para comenzar`;
+            actionButtonsDiv.style.display = 'block';
+            
+            showMessage(`Cámara ${cameraNumber} configurada. Ahora inicia la transmisión.`, 'success');
+        }
+        
+        // Iniciar transmisión (envía fotos cada 500ms para simular video)
+        async function startStreaming() {
+            if (!currentCameraNumber || !localStream) {
+                showMessage('Primero configura una cámara', 'error');
+                return false;
+            }
+            
+            // Registrar en el servidor
+            try {
+                const response = await fetch('/api/camera/config', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        camera_number: currentCameraNumber,
+                        is_active: true,
+                        device_info: navigator.userAgent + ' | ' + new Date().toISOString()
+                    })
+                });
+                
+                const data = await response.json();
+                if (!data.success) {
+                    showMessage(`❌ ${data.message}`, 'error');
+                    return false;
+                }
+            } catch (err) {
+                showMessage(`❌ Error al registrar: ${err.message}`, 'error');
+                return false;
+            }
+            
+            isStreaming = true;
+            
+            // Capturar y enviar fotos cada 500ms (2 fps - casi tiempo real)
+            const canvas = document.getElementById('canvas');
+            const context = canvas.getContext('2d');
+            
+            streamInterval = setInterval(() => {
+                const video = localVideo;
+                if (video.videoWidth > 0 && video.videoHeight > 0) {
+                    canvas.width = video.videoWidth;
+                    canvas.height = video.videoHeight;
+                    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+                    
+                    canvas.toBlob(async (blob) => {
+                        if (blob && currentCameraNumber) {
+                            const formData = new FormData();
+                            formData.append('camera_number', currentCameraNumber);
+                            formData.append('image', blob, 'frame.jpg');
+                            
+                            try {
+                                await fetch('/api/camera/stream', {
+                                    method: 'POST',
+                                    body: formData
+                                });
+                            } catch (err) {
+                                console.error('Error al enviar frame:', err);
+                            }
+                        }
+                    }, 'image/jpeg', 0.6);
+                }
+            }, 500); // 500ms = 2 frames por segundo
+            
+            statusInfo.innerHTML = `
+                <div class="status-badge status-streaming">📹 TRANSMITIENDO</div><br>
+                <strong>Cámara ${currentCameraNumber}</strong><br>
+                Compartiendo video (2 fps)
+            `;
+            statusInfo.classList.add('streaming');
+            document.getElementById('btnStartStreaming').disabled = true;
+            document.getElementById('btnStopStreaming').disabled = false;
+            peerInfo.innerHTML = `📡 Cámara ${currentCameraNumber} activa - Transmitiendo en vivo`;
+            
+            showMessage(`✅ Transmitiendo como Cámara ${currentCameraNumber}`, 'success');
+            return true;
+        }
+        
+        // Detener transmisión
+        function stopStreaming() {
+            if (streamInterval) {
+                clearInterval(streamInterval);
+                streamInterval = null;
+            }
+            
+            if (socket && currentCameraNumber) {
+                // Notificar al WebSocket que dejamos de transmitir
+                if (typeof socket !== 'undefined' && socket) {
+                    socket.emit('unregister_streamer', {
+                        camera_number: currentCameraNumber
+                    });
+                }
+            }
+            
+            isStreaming = false;
+            statusInfo.innerHTML = `⏹️ Transmisión detenida - Cámara ${currentCameraNumber}`;
+            statusInfo.classList.remove('streaming');
+            document.getElementById('btnStartStreaming').disabled = false;
+            document.getElementById('btnStopStreaming').disabled = true;
+            peerInfo.innerHTML = '';
+            showMessage('Transmisión detenida', 'info');
+        }
+        
+        function showMessage(msg, type) {
+            messageDiv.innerHTML = `<div class="message ${type}">${msg}</div>`;
+            setTimeout(() => {
+                messageDiv.innerHTML = '';
+            }, 4000);
+        }
+        
+        // Event listeners
+        document.getElementById('btnCam1').addEventListener('click', () => configureCamera(1));
+        document.getElementById('btnCam2').addEventListener('click', () => configureCamera(2));
+        document.getElementById('btnCam3').addEventListener('click', () => configureCamera(3));
+        document.getElementById('btnStartStreaming').addEventListener('click', startStreaming);
+        document.getElementById('btnStopStreaming').addEventListener('click', stopStreaming);
+        document.getElementById('btnRelease').addEventListener('click', () => {
+            releaseCamera();
+            setTimeout(() => {
+                location.reload();
+            }, 1000);
+        });
+        
+        // Inicializar
+        initCamera();
+        
+        // Limpiar al cerrar
+        window.addEventListener('beforeunload', () => {
+            if (streamInterval) {
+                clearInterval(streamInterval);
+            }
+            if (localStream) {
+                localStream.getTracks().forEach(track => track.stop());
+            }
+            if (currentCameraNumber) {
+                fetch('/api/camera/config', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        camera_number: currentCameraNumber,
+                        is_active: false
+                    })
+                });
+            }
+        });
+    </script>
+</body>
+</html>

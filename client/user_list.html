@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Lista de Usuarios - Face Access</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #334155;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            color: white;
+        }
+
+        .header h1 i {
+            color: #3b82f6;
+            margin-right: 10px;
+        }
+
+        .back-btn {
+            background: #334155;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.3s;
+        }
+
+        .back-btn:hover {
+            background: #475569;
+        }
+
+        .user-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #1e293b;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .user-table th,
+        .user-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #334155;
+        }
+
+        .user-table th {
+            background: #334155;
+            color: white;
+            font-weight: 600;
+        }
+
+        .user-table td {
+            color: #cbd5e1;
+        }
+
+        .user-table tr:hover {
+            background: #2d3a4a;
+        }
+
+        .role-select {
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid #3b82f6;
+            background: #1e293b;
+            color: white;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .role-select option {
+            background: #1e293b;
+            color: white;
+        }
+
+        .role-select.administrador { background: #3b82f6; color: white; }
+        .role-select.verificado { background: #27ae60; color: white; }
+        .role-select.noverificado { background: #f39c12; color: white; }
+        .role-select.camara1 { background: #8b5cf6; color: white; }
+        .role-select.camara2 { background: #ec4899; color: white; }
+        .role-select.camara3 { background: #ef4444; color: white; }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #94a3b8;
+        }
+
+        .message {
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .message.success { background: #064e3b; color: #a7f3d0; border-left: 4px solid #27ae60; }
+        .message.error { background: #7f1a1a; color: #fecaca; border-left: 4px solid #ef4444; }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .badge-online { background: #27ae60; color: white; }
+        .badge-offline { background: #7f8c8d; color: white; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-users"></i> Lista de Usuarios</h1>
+            <a href="admin_dashboard.html" class="back-btn"><i class="fas fa-arrow-left"></i> Volver</a>
+        </div>
+
+        <div id="message"></div>
+        <div id="usersContent" class="loading">Cargando usuarios...</div>
+    </div>
+
+    <script>
+        const API_URL = '/api';
+
+        async function loadUsers() {
+            try {
+                const response = await fetch(`${API_URL}/admin/users`);
+                const data = await response.json();
+                
+                if (data.success && data.users) {
+                    displayUsers(data.users);
+                } else {
+                    showMessage('Error al cargar usuarios', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showMessage('Error de conexión', 'error');
+            }
+        }
+
+        function displayUsers(users) {
+            const container = document.getElementById('usersContent');
+            
+            if (users.length === 0) {
+                container.innerHTML = '<p class="loading">No hay usuarios registrados.</p>';
+                return;
+            }
+
+            let html = `
+                <table class="user-table">
+                    <thead>
+                        <tr><th>ID</th><th>Usuario</th><th>Email</th><th>Rol</th><th>Cámara Activa</th><th>Última Verificación</th><th>Fecha Registro</th></tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            users.forEach(user => {
+                let roleClass = '';
+                let roleText = '';
+                
+                switch(user.role) {
+                    case 'administrador': roleClass = 'administrador'; roleText = '👑 Administrador'; break;
+                    case 'verificado': roleClass = 'verificado'; roleText = '✅ Verificado'; break;
+                    case 'noverificado': roleClass = 'noverificado'; roleText = '⏳ No Verificado'; break;
+                    case 'camara1': roleClass = 'camara1'; roleText = '📹 Cámara 1'; break;
+                    case 'camara2': roleClass = 'camara2'; roleText = '📹 Cámara 2'; break;
+                    case 'camara3': roleClass = 'camara3'; roleText = '📹 Cámara 3'; break;
+                    default: roleClass = 'noverificado'; roleText = user.role;
+                }
+                
+                const cameraActiveBadge = user.is_camera_active 
+                    ? '<span class="badge badge-online"><i class="fas fa-circle"></i> Activa</span>' 
+                    : '<span class="badge badge-offline"><i class="fas fa-circle"></i> Inactiva</span>';
+                
+                const lastVerified = user.last_verified_at ? new Date(user.last_verified_at).toLocaleString() : 'Nunca';
+                const createdAt = new Date(user.created_at).toLocaleString();
+                
+                html += `
+                    <tr>
+                        <td>${user.id}</td>
+                        <td><strong>${escapeHtml(user.username)}</strong></td>
+                        <td>${escapeHtml(user.email || '-')}</td>
+                        <td>
+                            <select class="role-select ${roleClass}" 
+                                    data-user-id="${user.id}" 
+                                    data-current-role="${user.role}"
+                                    onchange="changeRole(${user.id}, this.value)">
+                                <option value="administrador" ${user.role === 'administrador' ? 'selected' : ''}>👑 Administrador</option>
+                                <option value="verificado" ${user.role === 'verificado' ? 'selected' : ''}>✅ Verificado</option>
+                                <option value="noverificado" ${user.role === 'noverificado' ? 'selected' : ''}>⏳ No Verificado</option>
+                                <option value="camara1" ${user.role === 'camara1' ? 'selected' : ''}>📹 Cámara 1</option>
+                                <option value="camara2" ${user.role === 'camara2' ? 'selected' : ''}>📹 Cámara 2</option>
+                                <option value="camara3" ${user.role === 'camara3' ? 'selected' : ''}>📹 Cámara 3</option>
+                            </select>
+                        </td>
+                        <td>${cameraActiveBadge}</td>
+                        <td>${lastVerified}</td>
+                        <td>${createdAt}</td>
+                    </tr>
+                `;
+            });
+
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        async function changeRole(userId, newRole) {
+            try {
+                const response = await fetch(`${API_URL}/admin/change-role`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: userId, role: newRole })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showMessage(`✅ ${data.message}`, 'success');
+                    loadUsers();
+                } else {
+                    showMessage(`❌ ${data.message}`, 'error');
+                    loadUsers();
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showMessage('Error de conexión al cambiar rol', 'error');
+                loadUsers();
+            }
+        }
+
+        function showMessage(msg, type) {
+            const msgDiv = document.getElementById('message');
+            msgDiv.innerHTML = `<div class="message ${type}">${msg}</div>`;
+            setTimeout(() => {
+                msgDiv.innerHTML = '';
+            }, 3000);
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        loadUsers();
+    </script>
+</body>
+</html>

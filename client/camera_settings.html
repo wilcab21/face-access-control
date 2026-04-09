@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Ajustes de Cámara - Face Access</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .settings-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .camera-preview {
+            background: #000;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        .camera-preview video {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        .options {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .options h3 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+        .camera-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .cam-btn {
+            padding: 15px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .cam-btn:hover {
+            transform: scale(1.05);
+        }
+        .cam-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .cam-btn-1 { background: #3498db; color: white; }
+        .cam-btn-2 { background: #2ecc71; color: white; }
+        .cam-btn-3 { background: #e74c3c; color: white; }
+        .message {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            text-align: center;
+        }
+        .message.success { background: #d4edda; color: #155724; }
+        .message.error { background: #f8d7da; color: #721c24; }
+        .message.info { background: #d1ecf1; color: #0c5460; }
+        .back-btn {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 20px;
+            background: #3498db;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+        .current-config {
+            background: #e8f4fd;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 15px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="settings-container">
+        <h1>⚙️ Ajustes de Cámara</h1>
+        <p>Configura qué número de cámara es este dispositivo</p>
+
+        <div class="camera-preview">
+            <video id="settingsVideo" autoplay muted></video>
+        </div>
+
+        <div class="options">
+            <h3>📷 Selecciona el número de esta cámara:</h3>
+            <div class="camera-buttons">
+                <button class="cam-btn cam-btn-1" data-cam="1">Cámara 1</button>
+                <button class="cam-btn cam-btn-2" data-cam="2">Cámara 2</button>
+                <button class="cam-btn cam-btn-3" data-cam="3">Cámara 3</button>
+            </div>
+            <div id="currentConfig" class="current-config">
+                🔍 Verificando estado actual...
+            </div>
+        </div>
+
+        <div id="message"></div>
+        <a href="admin_panel.html" class="back-btn">← Volver al Panel</a>
+    </div>
+
+    <canvas id="canvas" style="display: none;"></canvas>
+
+    <script>
+        const API_URL = '/api';
+        let stream = null;
+        let currentCameraNumber = null;
+
+        // Iniciar cámara
+        async function initCamera() {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                const video = document.getElementById('settingsVideo');
+                video.srcObject = stream;
+                console.log('Cámara iniciada');
+            } catch (err) {
+                console.error('Error:', err);
+                showMessage('No se pudo acceder a la cámara', 'error');
+            }
+        }
+
+        // Verificar estado actual de las cámaras
+        async function checkCameraStatus() {
+            try {
+                const response = await fetch(`${API_URL}/camera/status`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    const activeCameras = [];
+                    for (let i = 1; i <= 3; i++) {
+                        if (data.cameras[`camera_${i}`].is_active) {
+                            activeCameras.push(i);
+                        }
+                    }
+                    
+                    const configDiv = document.getElementById('currentConfig');
+                    if (activeCameras.length > 0) {
+                        configDiv.innerHTML = `📡 Cámaras activas en el sistema: ${activeCameras.join(', ')}`;
+                    } else {
+                        configDiv.innerHTML = `📡 No hay cámaras configuradas actualmente`;
+                    }
+                }
+            } catch (err) {
+                console.error('Error al verificar estado:', err);
+            }
+        }
+
+        // Configurar cámara
+        async function configureCamera(cameraNumber) {
+            const deviceInfo = navigator.userAgent + ' | ' + new Date().toISOString();
+            
+            try {
+                const response = await fetch(`${API_URL}/camera/config`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        camera_number: cameraNumber,
+                        device_info: deviceInfo
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showMessage(`✅ ${data.message}`, 'success');
+                    currentCameraNumber = cameraNumber;
+                    checkCameraStatus();
+                } else {
+                    showMessage(`❌ ${data.message}`, 'error');
+                }
+            } catch (err) {
+                showMessage(`❌ Error de conexión: ${err.message}`, 'error');
+            }
+        }
+
+        function showMessage(msg, type) {
+            const msgDiv = document.getElementById('message');
+            msgDiv.innerHTML = `<div class="message ${type}">${msg}</div>`;
+            setTimeout(() => {
+                msgDiv.innerHTML = '';
+            }, 3000);
+        }
+
+        // Event listeners
+        document.querySelectorAll('.cam-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const camNumber = parseInt(btn.dataset.cam);
+                configureCamera(camNumber);
+            });
+        });
+
+        // Inicializar
+        initCamera();
+        checkCameraStatus();
+        
+        // Actualizar estado cada 10 segundos
+        setInterval(checkCameraStatus, 10000);
+    </script>
+</body>
+</html>
